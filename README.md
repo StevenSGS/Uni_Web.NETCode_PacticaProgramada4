@@ -21,6 +21,10 @@ dotnet run --project API -- --seed
 dotnet test
 ```
  
+`dotnet test` corre dos proyectos: `Pruebas` (unitarias de las capas Flujo y DA con Moq) y
+`Pruebas.Integracion` (arranca el API en memoria con `WebApplicationFactory<Program>`; no necesita
+base de datos ni red).
+ 
 Cambiar de base de datos es cambiar la cadena de conexion (nombre de la base u otro servidor). Con LocalDB:
 clonar, `dotnet run --project API` y la base se crea con el nombre que diga `ConnectionStrings:SistemaSoporte`.
 Para apagar la migracion automatica: `"Base": { "MigrarAlIniciar": false }` o la variable `Base__MigrarAlIniciar=false`.
@@ -39,8 +43,12 @@ dotnet run --project API -- --seed --yes      # crea los usuarios (y los datos d
 |---|---|
 | `admin@soporte.local` | Admin (puede borrar clientes y exportar CSV) |
 | `agente@soporte.local` | Agente |
+| `supervisor@soporte.local` | Supervisor (puede actualizar clientes, igual que Admin) |
  
-La clave de ambos es la que se puso en `Semilla:ClaveInicial`.
+La clave de los tres es la que se puso en `Semilla:ClaveInicial`. La semilla es idempotente por
+correo: si el usuario ya existe no lo toca, y si falta alguno lo agrega.
+ 
+`PUT /api/clientes/{id}` solo lo aceptan Admin y Supervisor; el rol Agente recibe 403.
  
 - `POST /api/auth/login` devuelve el token. Pruebelo en `API/API.http`, seccion SEGURIDAD.
 - `Seguridad:Exigir` en `API/appsettings.json`: en `false` el API queda abierto, salvo los endpoints con `[Authorize]`;
